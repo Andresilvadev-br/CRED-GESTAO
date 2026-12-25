@@ -1,0 +1,21 @@
+name: Publicar no Cloudflare
+# Rode em Actions, "Publicar no Cloudflare", "Run workflow".
+# Precisa dos segredos CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID e da variável D1_DATABASE_ID.
+on: workflow_dispatch
+permissions: { contents: read }
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env: { CLOUDFLARE_API_TOKEN: '${{ secrets.CLOUDFLARE_API_TOKEN }}', CLOUDFLARE_ACCOUNT_ID: '${{ secrets.CLOUDFLARE_ACCOUNT_ID }}', D1_DATABASE_ID: '${{ vars.D1_DATABASE_ID }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      - name: Informar o banco
+        run: |
+          [[ "$D1_DATABASE_ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "Defina a variável D1_DATABASE_ID"; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$D1_DATABASE_ID\"/" apps/api/wrangler.toml
+      - run: npm run deploy
