@@ -1,0 +1,33 @@
+name = "cred-gestao"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# O mesmo Worker entrega a página oficial, o aplicativo e a API: um só domínio, sem CORS para o navegador.
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cred-gestao"
+# Troque pelo id devolvido por: npx wrangler d1 create cred-gestao
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Opcional: anexos e cópias automáticas de segurança em R2. Sem ele, os anexos ficam no D1.
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "cred-gestao"
+
+[triggers]
+crons = ["0 6 * * *"]
+
+[vars]
+GITHUB_REPO = "Andresilvadev-br/CRED-GESTAO"
+MAIL_FROM = ""
+
+# Segredos (npx wrangler secret put NOME):
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET  login com Google
+#   RESEND_API_KEY                          envio de e-mails (recuperação de senha e convites)
