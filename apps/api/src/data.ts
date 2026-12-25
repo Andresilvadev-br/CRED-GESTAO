@@ -102,7 +102,7 @@ data.post('/sync/:company', async (c) => {
     const bad = new Set(rejected.map((r) => r.id)), ks = ops.filter((o) => bad.has(o.id)).map((o) => [o.table, o.rec]);
     const { results: rs } = await db.prepare('SELECT r.tbl, r.id, r.data FROM json_each(?2) k CROSS JOIN records r ON r.company_id=?1 AND r.tbl=k.value->>0 AND r.id=k.value->>1').bind(id, JSON.stringify(ks)).all<any>();
     const found = new Map(rs.map((r) => [`${r.tbl}\n${r.id}`, visible(member, r.tbl, JSON.parse(r.data))]));
-    for (const [t, i] of ks) changes.push([t, found.get(`${t}\n${i}`) ?? { id: i, _del: true, _hidden: true }]);
+    for (const [t, i] of ks) changes.push([t as Table, found.get(`${t}\n${i}`) ?? { id: i as string, _del: true, _hidden: true }]);
   }
   return c.json({ accepted, rejected, changes, cursor: next, more, reset, version: row.version, member, now: Date.now() });
 });

@@ -23,7 +23,7 @@ export class MemDB {
   today = '2000-01-01';
 
   /** Inclui os apagados; usado pela sincronização. */
-  raw(t: Table, id: string) { return this.t[t].get(id); }
+  raw(t: Table, id: string | undefined | null) { return id ? this.t[t].get(id) : undefined; }
   get(t: Table, id: string | undefined | null) { const r = id ? this.t[t].get(id) : undefined; return r && !r._del ? r : undefined; }
   set(t: Table, r: Rec) {
     const old = this.t[t].get(r.id);

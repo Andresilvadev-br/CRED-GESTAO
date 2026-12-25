@@ -8,7 +8,7 @@
     "dev": "npm run build -w @cred/web && npm run dev -w @cred/api",
     "dev:web": "npm run dev -w @cred/web",
     "build": "npm run build -w @cred/web",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/api/tsconfig.json",
     "test": "vitest run",
     "test:e2e": "playwright test -c e2e/playwright.config.ts",
     "deploy": "npm run build && npm run deploy -w @cred/api"

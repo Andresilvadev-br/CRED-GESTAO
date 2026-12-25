@@ -1,0 +1,2 @@
+/** Marca: a folha do carnê com o canhoto destacado pelo picote. */
+export const Mark = ({ size = 30 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="9" fill="#0B1932" /><path d="M9 12a2 2 0 0 1 2-2h3.2a1.8 1.8 0 0 0 3.6 0H29a2 2 0 0 1 2 2v4.5h-9.5v7H31V28a2 2 0 0 1-2 2H17.8a1.8 1.8 0 0 0-3.6 0H11a2 2 0 0 1-2-2z" fill="#D0A94F" /><path d="M16 13.5v13" stroke="#0B1932" strokeWidth="1.8" strokeDasharray="2 2.2" /></svg>;
