@@ -259,6 +259,10 @@ describe('sincronização e permissões', () => {
     expect(c.visible(me, 'employees', { id: 'e', name: 'Eva', salary: 1 })).toEqual({ id: 'e', name: 'Eva' });
     const db = newDb(); expect(c.checkOp(ctx(me, db), op('dailyCollections', 'z', { collectorId: 'k2', date: '2026-03-01' }, K(1)))).toMatch(/seus registros/);
   });
+  it('registro excluído pode ser restaurado inteiro', () => {
+    const e = { id: 'e', type: 'despesa', amount: 100, date: '2026-01-10', _del: true, _c: { _del: K(1) } }, x: c.OpContext = { member: m('proprietario'), closings: [], get: () => undefined, raw: () => e };
+    expect(c.checkOp(x, op('entries', 'e', {}, K(2), false))).toBeNull(); expect(c.mergeOp(e, op('entries', 'e', {}, K(2), false))._del).toBeUndefined();
+  });
   it('dívida exige motivo, documento e aprovação do administrativo', () => {
     const db = newDb(); put(db, 'debts', { id: 'd', employeeId: 'e', amount: 1, date: '2026-01-01', status: 'aguardando', reason: 'x' });
     const ok = op('debts', 'd', { status: 'aprovada' }, K(1));

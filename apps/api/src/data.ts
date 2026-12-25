@@ -45,7 +45,7 @@ data.post('/sync/:company', async (c) => {
         const o = Clock.ms(raw.clock) > maxClock ? { ...raw, clock: Clock.make(now, 0, raw.clock.slice(15)) } : raw;
         const k = `${o.table}\n${o.rec}`, before = cur.get(k);
         const alive = (r?: Rec) => (r && !r._del ? r : undefined);
-        error = checkOp({ member, closings: [...closings.values()], get: (t, i) => alive(cur.get(`${t}\n${i}`)) }, o);
+        error = checkOp({ member, closings: [...closings.values()], get: (t, i) => alive(cur.get(`${t}\n${i}`)), raw: () => before }, o);
         if (error) break;
         const after = mergeOp(before, o);
         if (JSON.stringify(after).length > 1_800_000) { error = 'Registro grande demais'; break; }

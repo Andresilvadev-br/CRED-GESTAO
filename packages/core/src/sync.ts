@@ -47,7 +47,9 @@ const ENUMS: Partial<Record<Table, Record<string, string[]>>> = {
   debts: { status: ['analise', 'aguardando', 'aprovada', 'contestada', 'cancelada'] },
   closings: { status: ['fechado', 'reaberto'] },
 };
-export interface OpContext { member: Member; closings: Rec[]; get: (t: Table, id: string) => Rec | undefined }
+export interface OpContext { member: Member; closings: Rec[]; get: (t: Table, id: string) => Rec | undefined;
+  /** Versão guardada mesmo quando o registro foi excluído; necessária para restaurar. */
+  raw?: (t: Table, id: string) => Rec | undefined }
 
 /**
  * Regras que valem igual no aparelho (resposta imediata) e no servidor (palavra final).
@@ -60,8 +62,8 @@ export function checkOp(ctx: OpContext, op: Op): string | null {
   if (!/^[\w:.|-]{1,120}$/.test(op.rec) || !CLOCK_RE.test(op.clock)) return 'Alteração malformada';
   const shape = checkShape(op.table, op.patch);
   if (shape) return shape;
-  const before = ctx.get(op.table, op.rec);
-  const after = mergeOp(before, op);
+  const stored = ctx.raw?.(op.table, op.rec), before = ctx.get(op.table, op.rec);
+  const after = mergeOp(stored ?? before, op);
 
   if (def.module === 'prefs') return after.userId === member.userId && (!before || before.userId === member.userId) ? null : 'Preferência de outro usuário';
   // Permissões

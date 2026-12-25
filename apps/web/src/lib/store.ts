@@ -1,7 +1,7 @@
 import { checkOp, Clock, isLocked, Member, MemDB, mergeOp, Op, Rec, Table, TABLE_NAMES, todayIn } from '@cred/core';
 import { api, ApiError, desktop } from './api';
 import { byCompany, DEMO, kvGet, kvSet, tx, wait } from './idb';
-import { openBytes, seal, sealBytes, unseal } from './vault';
+import { openBytes, seal, sealBytes, setPin, unseal } from './vault';
 
 export const uid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
 export interface Change { table: Table; id: string; patch?: Record<string, any>; del?: boolean }
@@ -61,7 +61,8 @@ export class CompanyStore {
   get pendingCount() { return this.pending.reduce((n, p) => n + p.ops.length, 0); }
 
   /** Aplica um conjunto de mudanças que valem juntas. Lança erro com texto pronto para a tela quando alguma não é permitida. */
-  mutate(changes: Change[]): Promise<void> {
+  mutate(changes: Change[]): Promise<void> { try { return this.commit(changes); } catch (e) { return Promise.reject(e); } }
+  private commit(changes: Change[]): Promise<void> {
     const group = uid(), at = new Date().toISOString(), stage = new Map<string, Rec>(), ops: Op[] = [];
     const get = (t: Table, id: string) => { const r = stage.get(`${t}\n${id}`) ?? this.db.raw(t, id); return r && !r._del ? r : undefined; };
     for (const c of changes) {
@@ -70,7 +71,7 @@ export class CompanyStore {
       if (!Object.keys(patch).length && c.del === undefined && before) continue;
       const op: Op = { id: uid(), table: c.table, rec: c.id, patch, clock: this.clock.tick(), group, at, ...(c.del === undefined ? {} : { del: c.del }) };
       const closings = [...new Map([...this.db.all('closings'), ...[...stage].filter(([k]) => k.startsWith('closings\n')).map(([, r]) => r)].map((r) => [r.id, r])).values()];
-      const err = checkOp({ member: this.member, closings, get }, op);
+      const err = checkOp({ member: this.member, closings, get, raw: () => before }, op);
       if (err) throw new Error(err);
       stage.set(`${c.table}\n${c.id}`, mergeOp(before, op)); ops.push(op);
     }
@@ -98,6 +99,8 @@ export class CompanyStore {
     this.queue = job.catch((e) => { console.error(e); window.dispatchEvent(new CustomEvent('cred:erro', { detail: 'Não foi possível gravar neste aparelho. Verifique o espaço livre' })); });
     return job;
   }
+  /** Troca a chave local sem nenhuma gravação no meio e recarrega as outras abas, que ainda têm a chave antiga. */
+  async rekey(pin: string | null) { const job = this.queue.then(() => setPin(pin)); this.queue = job.catch(() => {}); await job; this.bc.postMessage({ type: 'reload' }); }
   private meta = () => ({ cursor: this.cursor, lastSync: this.lastSync, version: this.accessVersion, member: this.member, refusals: this.refusals.slice(-50) });
 
   private fromTab(m: any) {
