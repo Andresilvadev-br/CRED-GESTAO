@@ -10,7 +10,7 @@ export function ReportHost() { const [r, set] = useState<Report | null>(null); h
 
 function Dialog({ r, onClose }: { r: Report; onClose: () => void }) {
   const { db } = useApp(), s = db.settings(), t0 = r.tables[0];
-  const [cols, setCols] = useState<boolean[]>(() => t0?.cols.map(() => true) ?? []), [land, setLand] = useState((t0?.cols.length ?? 0) > 7), [group, setGroup] = useState(''), [chart, setChart] = useState(true), [logo, setLogo] = useState(true), [info, setInfo] = useState(true), [busy, setBusy] = useState('');
+  const [cols, setCols] = useState<boolean[]>(() => t0?.cols.map((c) => !c.off) ?? []), [land, setLand] = useState((t0?.cols.filter((c) => !c.off).length ?? 0) > 7), [group, setGroup] = useState(''), [chart, setChart] = useState(true), [logo, setLogo] = useState(true), [info, setInfo] = useState(true), [busy, setBusy] = useState('');
   const build = (): [Report, any, number | null] => {
     const keep = t0 ? t0.cols.map((_, i) => i).filter((i) => cols[i]) : [], pick = <T,>(a: T[]) => keep.map((i) => a[i]);
     const rep: Report = { ...r, info: info ? r.info : undefined, tables: t0 ? [{ ...t0, cols: pick(t0.cols), rows: t0.rows.map(pick) }, ...r.tables.slice(1)] : [] };

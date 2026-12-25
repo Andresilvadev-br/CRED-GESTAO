@@ -1,6 +1,6 @@
 import { fmtBRL, fmtDate, fmtPct } from '@cred/core';
 export type ColType = 'text' | 'money' | 'date' | 'int' | 'pct';
-export interface RCol { label: string; type?: ColType; total?: boolean }
+export interface RCol { label: string; type?: ColType; total?: boolean; off?: boolean }
 export interface RTable { title?: string; cols: RCol[]; rows: any[][] }
 /** Um relatório é só dado: a mesma estrutura vira impressão, PDF, Excel ou CSV. */
 export interface Report { title: string; period?: string; info?: [string, string][]; tables: RTable[]; chart?: { labels: string[]; series: { name: string; values: number[]; color: string }[] }; notes?: string }

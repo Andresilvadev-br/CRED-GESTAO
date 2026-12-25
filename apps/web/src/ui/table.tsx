@@ -28,7 +28,8 @@ export function DataTable<T extends { id: string }>({ id, title, rows, cols, dat
   const favId = `pref:${user.id}:filtros:${id}`, favs: { id: string; name: string; f: F; kind: PeriodKind }[] = db.get('prefs', favId)?.value ?? [];
   const saveFavs = (v: unknown[]) => store.mutate([{ table: 'prefs', id: favId, patch: { userId: user.id, key: `filtros:${id}`, value: v } }]).catch(fail);
   const shown = cols.filter((c) => !c.hidden), hasTotal = shown.some((c) => c.total);
-  const report = (): Report => ({ title, period: dateOf ? (period.kind === 'tudo' ? 'todo o histórico' : cell(period.start, 'date') + ' a ' + cell(period.end, 'date')) : undefined, info: active || f.q ? [['Filtros', [...Object.values(f.facets).flat(), f.min != null ? `a partir de ${fmtBRL(f.min)}` : '', f.max != null ? `até ${fmtBRL(f.max)}` : '', f.q ? `busca: ${f.q}` : ''].filter(Boolean).join(', ')]] : undefined, tables: [{ cols: cols.map((c) => ({ label: c.label, type: c.type, total: c.total })), rows: list.map((r) => cols.map((c) => c.get(r))) }], chart: chart?.(list, period) });
+  const out = cols.filter((c) => !(c.hidden && c.m));
+  const report = (): Report => ({ title, period: dateOf ? (period.kind === 'tudo' ? 'todo o histórico' : cell(period.start, 'date') + ' a ' + cell(period.end, 'date')) : undefined, info: active || f.q ? [['Filtros', [...Object.values(f.facets).flat(), f.min != null ? `a partir de ${fmtBRL(f.min)}` : '', f.max != null ? `até ${fmtBRL(f.max)}` : '', f.q ? `busca: ${f.q}` : ''].filter(Boolean).join(', ')]] : undefined, tables: [{ cols: out.map((c) => ({ label: c.label, type: c.type, total: c.total, off: c.hidden })), rows: list.map((r) => out.map((c) => c.get(r))) }], chart: chart?.(list, period) });
 
   // Virtualização: só as linhas visíveis existem na página.
   const box = useRef<HTMLDivElement>(null), h = mobile ? ROW_M : ROW, [win, setWin] = useState([0, 40]);
