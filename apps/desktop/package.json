@@ -1,0 +1,15 @@
+{
+  "name": "cred-gestao-desktop", "productName": "CRED GESTAO", "version": "1.0.0", "private": true, "description": "Gestão para empresas de crediário", "author": "CRED GESTÃO", "main": "main.cjs",
+  "scripts": { "prepare-app": "node prepare.mjs", "start": "node prepare.mjs && electron .", "dist": "node prepare.mjs && electron-builder --publish never" },
+  "devDependencies": { "electron": "^45.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "br.com.credgestao.app", "productName": "CRED GESTAO", "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "preload.cjs", "config.json", "app/**"], "asar": true, "publish": null, "electronLanguages": ["pt-BR"],
+    "protocols": [{ "name": "CRED GESTAO", "schemes": ["credgestao"] }],
+    "artifactName": "CRED-GESTAO-${version}-${os}-${arch}.${ext}",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "language": "1046", "deleteAppDataOnUninstall": false },
+    "mac": { "target": [{ "target": "dmg", "arch": ["x64", "arm64"] }], "category": "public.app-category.finance", "identity": "-" },
+    "linux": { "target": ["AppImage"], "category": "Office", "maintainer": "CRED GESTÃO" }
+  }
+}
