@@ -1,0 +1,6 @@
+{
+  "name": "@cred/api", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": { "dev": "wrangler d1 migrations apply cred-gestao --local && wrangler dev", "deploy": "wrangler d1 migrations apply cred-gestao --remote && wrangler deploy" },
+  "dependencies": { "@cred/core": "*", "hono": "^4.6.0" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

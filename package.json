@@ -1,0 +1,23 @@
+{
+  "name": "cred-gestao",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/web", "apps/api"],
+  "scripts": {
+    "dev": "npm run build -w @cred/web && npm run dev -w @cred/api",
+    "dev:web": "npm run dev -w @cred/web",
+    "build": "npm run build -w @cred/web",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "deploy": "npm run build && npm run deploy -w @cred/api"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.0.0",
+    "@playwright/test": "^1.50.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": { "node": ">=20" }
+}
