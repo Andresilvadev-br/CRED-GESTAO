@@ -13,8 +13,8 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "cred-gestao"
-# Troque pelo id devolvido por: npx wrangler d1 create cred-gestao
-database_id = "00000000-0000-0000-0000-000000000000"
+# Id do banco criado com: npx wrangler d1 create cred-gestao
+database_id = "de253d80-74be-4d8d-9eaf-26734eb78fd7"
 migrations_dir = "migrations"
 
 # Opcional: anexos e cópias automáticas de segurança em R2. Sem ele, os anexos ficam no D1.
